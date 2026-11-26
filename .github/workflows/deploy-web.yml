@@ -1,0 +1,57 @@
+# Публикация сайта и приложения (веб-версия) на expo.dev.
+# Запускается сама после каждого изменения в папке app/ в основной ветке,
+# а ещё вручную: GitHub → Actions → «Публикация сайта» → Run workflow.
+# Нужен секрет EXPO_TOKEN в настройках репозитория (Settings → Secrets and variables → Actions).
+
+name: Публикация сайта
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/deploy-web.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Скачать код
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Проверить ключ expo.dev
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Нет секрета EXPO_TOKEN. Добавьте его: Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Установить библиотеки
+        run: npm ci
+
+      - name: Проверить код
+        run: npx tsc --noEmit
+
+      - name: Собрать версию для браузера
+        run: npx expo export --platform web
+
+      - name: Опубликовать
+        # В первый раз задаём адрес rostforum.expo.app; дальше адрес уже сохранён.
+        run: |
+          npx eas-cli@latest deploy --prod --non-interactive --dev-domain rostforum \
+            || npx eas-cli@latest deploy --prod --non-interactive

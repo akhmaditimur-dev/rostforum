@@ -25,6 +25,12 @@
     "scheme": "rostforum",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "rosforum",
+    "extra": {
+      "eas": {
+        "projectId": "50785edd-e91b-4d52-9980-a7af16474161"
+      }
     }
   }
 }
