@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101A44">
+<title>РОСТ — приложение форума (прототип)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&display=swap');
+:root{--ink:#101A44;--blue:#1D3A9E;--teal:#0B7F92;--cyan:#2CC3D6;--apricot:#F4A93A;--mist:#EEF4F6;--mist2:#E1ECF0;--line:#D3E1E6;--muted:#4C5878;--soft:#6B7796;--ok:#1E8E5A;--bad:#B3261E;
+--grad:linear-gradient(165deg,#1B2C8A 0%,#1A62B4 52%,#2CC3D6 100%);--leaf:1.25rem 0 1.25rem 1.25rem;--f:Geometria,Jost,"Century Gothic",system-ui,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f);color:var(--ink);background:var(--mist);line-height:1.45;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:.75rem 0 .75rem .75rem;background:var(--blue);color:#fff;font-weight:700;padding:.7rem 1.1rem;text-decoration:none;min-height:2.75rem}
+.btn.am{background:var(--apricot);color:var(--ink)}.btn.ln{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}.btn.gh{background:transparent;color:var(--blue);padding:.5rem .7rem}
+.btn.sm{min-height:2.25rem;padding:.4rem .8rem;font-size:.9rem}.btn.dn{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.btn[disabled]{opacity:.5;cursor:default}
+.chip{display:inline-block;border-radius:999px;background:var(--mist2);color:var(--muted);font-size:.78rem;font-weight:700;padding:.15rem .6rem}
+.chip.t{background:#D6EFF3;color:var(--teal)}.chip.a{background:#FCE7C5;color:#8A5A00}.chip.g{background:#D7F0E3;color:var(--ok)}
+.empty{color:var(--soft);padding:1rem 0}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:.6rem;padding:.6rem .75rem;background:#fff}
+label{display:block;font-weight:700;font-size:.85rem;color:var(--muted);margin:.8rem 0 .25rem}
+textarea{min-height:5rem;resize:vertical}
+/* ===== вход ===== */
+.login{min-height:100vh;display:grid;place-items:center;padding:1.25rem;background:linear-gradient(180deg,#fff,var(--mist))}
+.login .card{width:100%;max-width:26rem;background:#fff;border:1.5px solid var(--line);border-radius:var(--leaf);padding:1.75rem}
+.login h1{font-size:1.7rem;margin:.9rem 0 .4rem}.login p{color:var(--muted)}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;color:var(--ink)}
+.logo i{display:block;width:3.54rem;height:2.2rem;background:url(data:image/png;base64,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) center/contain no-repeat}
+.login .adm{margin-top:1.1rem;text-align:center}
+/* ===== приложение ===== */
+.app{max-width:30rem;margin:0 auto;min-height:100vh;background:#fff;position:relative;padding-bottom:5.5rem;box-shadow:0 0 0 1px var(--line)}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem}
+.top .pts{display:flex;align-items:center;gap:.4rem;font-weight:800;color:var(--ink);background:var(--mist);border-radius:999px;padding:.25rem .7rem;font-size:.9rem}
+.top .pts b{color:var(--teal)}
+.view{padding:1rem}
+.view>h2{font-size:1.5rem;margin:.2rem 0 1rem}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:30rem;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabs button{background:none;border:0;padding:.55rem .1rem .45rem;display:grid;justify-items:center;gap:.15rem;font-size:.72rem;font-weight:700;color:var(--soft)}
+.tabs button svg{width:1.45rem;height:1.45rem;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--blue)}
+.hero{background:var(--ink);color:#fff;border-radius:var(--leaf);padding:1.4rem;position:relative;overflow:hidden;margin-bottom:1.1rem}
+.hero::after{content:"";position:absolute;right:-3rem;top:-3rem;width:9rem;aspect-ratio:1;border-radius:0 50% 50% 50%;background:var(--grad)}
+.hero>*{position:relative;z-index:1}.hero small{color:#9FD9E3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem}
+.hero h1{font-size:1.5rem;margin:.4rem 0 .3rem;max-width:15rem}.hero p{color:#CBD6EE;font-size:.95rem}
+.sec{margin:1.4rem 0 .6rem;display:flex;justify-content:space-between;align-items:baseline}.sec h3{font-size:1.15rem}
+.card{border:1.5px solid var(--line);border-radius:1rem;padding:.9rem 1rem;margin-bottom:.7rem;background:#fff}
+.card.pin{border-color:var(--apricot);background:#FFF9EE}
+.card h4{font-size:1rem;margin-bottom:.2rem}.card p{color:var(--muted);font-size:.93rem}
+.card .meta{font-size:.82rem;color:var(--soft);margin-top:.35rem}
+.days{display:flex;gap:.5rem;overflow:auto;margin-bottom:.8rem;padding-bottom:.2rem}
+.days button{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .9rem;font-weight:700;color:var(--muted)}
+.days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ses{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.2rem .7rem;border-top:1px solid var(--line);padding:.85rem 0;align-items:start}
+.ses .tm{font-weight:800;color:var(--teal);font-size:.95rem;line-height:1.2}.ses .tm span{display:block;color:var(--soft);font-weight:500;font-size:.8rem}
+.ses h4{font-size:1rem;cursor:pointer}.ses .sub{color:var(--soft);font-size:.85rem;margin-top:.15rem}
+.ses .add{width:2.5rem;height:2.5rem;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--soft);font-size:1.3rem;line-height:1}
+.ses .add[aria-pressed=true]{background:var(--apricot);border-color:var(--apricot);color:var(--ink)}
+.ses.clash{background:#FFF3F2;margin:0 -.5rem;padding-inline:.5rem}
+.warn{color:var(--bad);font-size:.82rem;font-weight:700;margin-top:.2rem}
+.modal{position:fixed;inset:0;background:rgba(16,26,68,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:30rem;max-height:92vh;overflow:auto;border-radius:1.5rem 1.5rem 0 0;padding:1.3rem 1.2rem 2rem}
+.modal.c .sheet{max-width:34rem;border-radius:1.25rem;margin:auto}
+.modal.c{align-items:center;padding:1rem}
+.sheet h3{font-size:1.3rem;margin:.3rem 0 .5rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.person{display:flex;gap:.8rem;align-items:center;border-top:1px solid var(--line);padding:.8rem 0}
+.av{flex:none;width:3rem;height:3rem;border-radius:0 50% 50% 50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center}
+.person h4{font-size:1rem}.person p{color:var(--soft);font-size:.88rem}
+.logos{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.logos .lg{border:1.5px solid var(--line);border-radius:.9rem;padding:1rem .6rem;text-align:center;font-weight:800;color:var(--muted);min-height:5rem;display:grid;place-items:center;font-size:.95rem}
+.lvl{margin:.2rem 0 1rem}.bar{height:.6rem;border-radius:999px;background:var(--mist2);overflow:hidden}.bar i{display:block;height:100%;background:var(--grad);border-radius:999px}
+.big{font-size:2.4rem;font-weight:800;color:var(--teal);line-height:1}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.bdg{border:1.5px solid var(--line);border-radius:.9rem;padding:.7rem .3rem;text-align:center;font-size:.76rem;font-weight:700;color:var(--soft)}
+.bdg b{display:grid;place-items:center;width:2.2rem;height:2.2rem;margin:0 auto .3rem;border-radius:0 50% 50% 50%;background:var(--mist2);color:var(--soft)}
+.bdg.on{color:var(--ink);border-color:var(--apricot);background:#FFF9EE}.bdg.on b{background:var(--apricot);color:var(--ink)}
+.lead{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:.6rem 0;font-weight:600}.lead.me{color:var(--blue);font-weight:800}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:.75rem;padding:.65rem .8rem;margin-top:.45rem;position:relative;overflow:hidden}
+.opt i{position:absolute;left:0;top:0;bottom:0;background:var(--mist2);z-index:0}.opt span{position:relative;z-index:1;display:flex;justify-content:space-between;gap:.5rem}
+.stars{display:flex;gap:.2rem}.stars button{border:0;background:none;font-size:1.7rem;color:var(--line);line-height:1}.stars button.on{color:var(--apricot)}
+.map{width:100%;border:1.5px solid var(--line);border-radius:1rem;background:var(--mist);display:block}
+.map text{font-family:var(--f);font-weight:700;fill:var(--ink);pointer-events:none}
+.map rect{cursor:pointer;stroke:#fff;stroke-width:.5}
+.toast{position:fixed;left:50%;bottom:5.6rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700;z-index:30;box-shadow:0 8px 24px rgba(16,26,68,.3);max-width:90vw;text-align:center}
+.subtabs{display:flex;gap:.4rem;margin-bottom:.8rem}.subtabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:.7rem;padding:.5rem;font-weight:700;color:var(--muted)}.subtabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+/* ===== админ ===== */
+.adm{min-height:100vh;display:grid;grid-template-columns:15rem 1fr;background:var(--mist)}
+.adm aside{background:var(--ink);color:#fff;padding:1.2rem 1rem;position:sticky;top:0;height:100vh;overflow:auto}
+.adm aside .logo{color:#fff;margin-bottom:1.4rem}
+.adm nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#CBD6EE;padding:.6rem .8rem;border-radius:.6rem;font-weight:600;margin-bottom:.15rem}
+.adm nav button[aria-current=page]{background:rgba(255,255,255,.12);color:#fff}
+.adm nav hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:.8rem 0}
+.adm main{padding:1.6rem clamp(1rem,3vw,2.4rem) 3rem;min-width:0}
+.adm main>h1{font-size:1.7rem;margin-bottom:.3rem}.adm main>.lede{color:var(--muted);margin-bottom:1.2rem}
+.tbl{background:#fff;border:1.5px solid var(--line);border-radius:1rem;overflow:auto}
+.tbl table{width:100%;border-collapse:collapse;min-width:34rem}
+.tbl th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);padding:.7rem 1rem;border-bottom:1.5px solid var(--line)}
+.tbl td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;font-size:.95rem}
+.tbl tr:last-child td{border-bottom:0}.tbl td.act{white-space:nowrap;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem;margin-bottom:1.4rem}
+.kpi{background:#fff;border:1.5px solid var(--line);border-radius:1rem;padding:1rem}.kpi b{display:block;font-size:2rem;font-weight:800;color:var(--teal);line-height:1}.kpi span{color:var(--muted);font-size:.9rem}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.9rem;flex-wrap:wrap}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 .9rem}.f2 .w{grid-column:1/-1}
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:1rem;padding:1.2rem;margin-bottom:1rem}
+.hint{color:var(--soft);font-size:.85rem;margin-top:.3rem}
+@media(max-width:52rem){.adm{grid-template-columns:1fr}.adm aside{position:static;height:auto}.adm nav{display:flex;flex-wrap:wrap;gap:.25rem}.adm nav button{width:auto}.f2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.toast{animation:up .25s ease}@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+"use strict";
+/* ============ ДАННЫЕ ============ */
+const KEY="rostapp_v1";
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+const demo=()=>({
+ event:{name:"Бизнес Форум РОСТ Душанбе",slogan:"Предпринимай!",city:"Душанбе",date:"Апрель 2027",venue:"Место уточняется",days:["День 1","День 2"],floors:["Этаж 1","Этаж 2"],contact:"partners@rostforum.tj · +992 88 778 7779"},
+ zones:[
+  {id:"z1",name:"Регистрация",floor:"Этаж 1",kind:"service",x:4,y:50,w:22,h:16,room:false},
+  {id:"z2",name:"Главный зал",floor:"Этаж 1",kind:"hall",x:30,y:6,w:44,h:34,room:true},
+  {id:"z3",name:"Выставка партнёров",floor:"Этаж 1",kind:"expo",x:30,y:44,w:44,h:22,room:true},
+  {id:"z4",name:"Кофе-зона",floor:"Этаж 1",kind:"net",x:78,y:44,w:18,h:22,room:true},
+  {id:"z5",name:"Вход",floor:"Этаж 1",kind:"service",x:4,y:6,w:22,h:14,room:false},
+  {id:"z6",name:"Зал 2",floor:"Этаж 2",kind:"hall",x:6,y:8,w:40,h:30,room:true},
+  {id:"z7",name:"Зал 3",floor:"Этаж 2",kind:"hall",x:52,y:8,w:40,h:30,room:true},
+  {id:"z8",name:"Нетворкинг",floor:"Этаж 2",kind:"net",x:6,y:44,w:86,h:20,room:true}],
+ speakers:[
+  {id:"s1",name:"Имя Фамилия (пример)",role:"Министр / Председатель",company:"Государственный сектор",bio:"Пример профиля спикера. Заполняется администратором."},
+  {id:"s2",name:"Имя Фамилия (пример)",role:"Генеральный директор",company:"Компания-партнёр",bio:"Пример профиля спикера. Заполняется администратором."},
+  {id:"s3",name:"Имя Фамилия (пример)",role:"Инвестиционный директор",company:"Банк",bio:"Пример профиля спикера. Заполняется администратором."},
+  {id:"s4",name:"Имя Фамилия (пример)",role:"Эксперт",company:"Международная организация",bio:"Пример профиля спикера. Заполняется администратором."}],
+ sessions:[
+  {id:"e1",day:"День 1",start:"09:00",end:"10:00",title:"Регистрация и приветственный кофе",format:"Регистрация",zone:"z1",speakers:[],desc:"Получите бейдж и материалы форума."},
+  {id:"e2",day:"День 1",start:"10:00",end:"11:00",title:"Открытие форума",format:"Пленарная сессия",zone:"z2",speakers:["s1","s2"],desc:"Приветственные слова организаторов и партнёров форума."},
+  {id:"e3",day:"День 1",start:"11:15",end:"12:45",title:"Бизнес и инвестиции: куда растёт регион",format:"Панельная дискуссия",zone:"z2",speakers:["s2","s3","s4"],desc:"Эксперты обсуждают инвестиционный климат и точки роста."},
+  {id:"e4",day:"День 1",start:"11:15",end:"12:15",title:"Финансирование МСП: практика банков",format:"Сессия",zone:"z6",speakers:["s3"],desc:"Продукты и программы для малого и среднего бизнеса."},
+  {id:"e5",day:"День 1",start:"13:00",end:"14:00",title:"Обед и нетворкинг",format:"Нетворкинг",zone:"z4",speakers:[],desc:""},
+  {id:"e6",day:"День 1",start:"14:00",end:"15:30",title:"Мастер-класс: найм и удержание персонала",format:"Мастер-класс",zone:"z7",speakers:["s4"],desc:"По итогам аналитического отчёта РОСТ об МСП."},
+  {id:"e7",day:"День 2",start:"10:00",end:"11:30",title:"Маркетинг и технологии для бизнеса",format:"Сессия",zone:"z2",speakers:["s2"],desc:"Инструменты продвижения и цифровые решения."},
+  {id:"e8",day:"День 2",start:"12:00",end:"13:00",title:"Питч-сессия молодых предпринимателей",format:"РОСТ Молодёжь",zone:"z6",speakers:["s1","s4"],desc:"Проекты участников молодёжного трека."},
+  {id:"e9",day:"День 2",start:"15:00",end:"16:00",title:"Закрытие и подведение итогов",format:"Пленарная сессия",zone:"z2",speakers:["s1"],desc:""}],
+ partners:[{id:"p1",name:"Генеральный партнёр",level:"Генеральный"},{id:"p2",name:"Партнёр форума",level:"Партнёр"},{id:"p3",name:"Банк-партнёр",level:"Партнёр"},{id:"p4",name:"Информационный партнёр",level:"Информационный"}],
+ docs:[
+  {id:"d1",title:"Презентация: открытие форума",type:"Презентация",url:"#",session:"e2"},
+  {id:"d2",title:"Запись: бизнес и инвестиции",type:"Запись",url:"#",session:"e3"},
+  {id:"d3",title:"Аналитический отчёт РОСТ: МСП и персонал",type:"Документ",url:"#",session:""}],
+ ann:[
+  {id:"a1",title:"Добро пожаловать на форум!",text:"Сохраните программу в «Моём расписании» — мы напомним о начале сессий.",ts:Date.now()-36e5,pinned:true},
+  {id:"a2",title:"Регистрация открыта с 09:00",text:"Бейдж можно получить на первом этаже у входа.",ts:Date.now()-72e5,pinned:false}],
+ polls:[{id:"q1",q:"В какой компании вы хотели бы побывать?",opts:["Центральная Азия","Россия","Турция","Китай"],votes:{}}],
+ questions:[],ratings:{},
+ users:[{id:"u0",name:"Участник форума",points:240},{id:"u1",name:"Алишер К.",points:310},{id:"u2",name:"Мадина Р.",points:180},{id:"u3",name:"Фарход Н.",points:95}]
+});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S){S=demo()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* сессия пользователя */
+let ME;try{ME=JSON.parse(localStorage.getItem(KEY+"_me"))||null}catch(e){ME=null}
+const saveMe=()=>{try{localStorage.setItem(KEY+"_me",JSON.stringify(ME))}catch(e){}};
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+const zone=id=>S.zones.find(z=>z.id===id),spk=id=>S.speakers.find(s=>s.id===id),ses=id=>S.sessions.find(s=>s.id===id);
+const toMin=t=>{const[a,b]=String(t).split(":").map(Number);return a*60+(b||0)};
+const byTime=(a,b)=>S.event.days.indexOf(a.day)-S.event.days.indexOf(b.day)||toMin(a.start)-toMin(b.start);
+const initials=n=>n.replace(/\(.*?\)/g,"").trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"•";
+let toastT;const toast=m=>{document.querySelectorAll(".toast").forEach(t=>t.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.append(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2400)};
+/* ============ ГЕЙМИФИКАЦИЯ ============ */
+const LEVELS=[[0,"Новичок"],[50,"Участник"],[150,"Активный"],[300,"Лидер форума"]];
+const BADGES=[["plan","Планировщик","Добавьте 3 сессии в расписание",m=>m.mine.length>=3],["live","На связи","Отметьтесь на сессии",m=>m.checkins.length>=1],["voice","Голос форума","Проголосуйте в опросе",m=>Object.keys(m.voted).length>=1],["ask","Любознательный","Задайте вопрос спикеру",m=>m.asked>=1],["rate","Критик","Оцените 2 сессии",m=>Object.keys(m.rated).length>=2],["lib","Библиотека","Откройте 2 материала",m=>m.opened.length>=2]];
+const level=p=>{let i=0;LEVELS.forEach((l,k)=>{if(p>=l[0])i=k});return{i,name:LEVELS[i][1],from:LEVELS[i][0],to:(LEVELS[i+1]||[null])[0]}};
+function award(key,pts,msg){if(ME.once.includes(key))return;ME.once.push(key);ME.points+=pts;saveMe();toast("+"+pts+" баллов · "+msg)}
+/* ============ СОСТОЯНИЕ ИНТЕРФЕЙСА ============ */
+const UI={tab:"home",day:null,sub:"speakers",floor:null,zone:null,admin:"overview"};
+const root=$("#root");
+/* ============ ВХОД ============ */
+function loginView(){
+ root.innerHTML=`<main class="login"><form class="card" id="lf"><div class="logo"><i></i>ПЛАТФОРМА РОСТ</div>
+ <h1>Приложение форума</h1><p>${E(S.event.name)} · ${E(S.event.date)}</p>
+ <label for="ln">Имя и фамилия</label><input id="ln" required autocomplete="name" placeholder="Как в кабинете сайта">
+ <label for="lc">Телефон или e-mail</label><input id="lc" required autocomplete="tel" placeholder="+992 …">
+ <button class="btn" style="width:100%;margin-top:1.1rem">Войти</button>
+ <p class="hint" style="margin-top:.7rem">В рабочей версии вход идёт по аккаунту из «Мой кабинет» на сайте. Доступ только у зарегистрированных на форум.</p>
+ <p class="adm"><button type="button" class="btn gh" id="la">Вход для администратора</button></p></form></main>`;
+ $("#lf").onsubmit=e=>{e.preventDefault();ME={name:$("#ln").value.trim(),contact:$("#lc").value.trim(),points:0,mine:[],checkins:[],voted:{},rated:{},asked:0,opened:[],once:[],role:"user"};saveMe();award("login",10,"добро пожаловать");render()};
+ $("#la").onclick=()=>{const c=prompt("Код администратора (прототип: rost2027)");if(c==="rost2027"){ME={name:"Администратор",role:"admin"};saveMe();render()}else if(c!==null)toast("Неверный код")};
+}
+/* ============ ПРИЛОЖЕНИЕ УЧАСТНИКА ============ */
+const IC={home:'<path d="M3 11l9-8 9 8v10H3z"/>',prog:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',map:'<path d="M9 3L3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>',mat:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h8"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+function appView(){
+ const tabs=[["home","Главная"],["prog","Программа"],["map","Карта"],["mat","Материалы"],["me","Профиль"]];
+ const L=level(ME.points);
+ root.innerHTML=`<div class="app"><header class="top"><div class="logo"><i></i>РОСТ</div><div class="pts" aria-label="Баллы">★ <b>${ME.points}</b> · ${E(L.name)}</div></header>
+ <main class="view" id="view"></main>
+ <nav class="tabs" aria-label="Разделы">${tabs.map(([k,n])=>`<button data-tab="${k}" ${UI.tab===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}</button>`).join("")}</nav></div>`;
+ const v=$("#view");v.innerHTML=({home:homeV,prog:progV,map:mapV,mat:matV,me:meV})[UI.tab]();
+ $(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){UI.tab=b.dataset.tab;UI.zone=null;appView();scrollTo(0,0)}};
+ v.onclick=viewClick;
+}
+function sesRow(s,opts={}){
+ const z=zone(s.zone),mine=ME.mine.includes(s.id);
+ const clash=mine&&ME.mine.some(o=>o!==s.id&&ses(o)&&ses(o).day===s.day&&toMin(ses(o).start)<toMin(s.end)&&toMin(s.start)<toMin(ses(o).end));
+ return `<div class="ses ${clash?"clash":""}"><div class="tm">${E(s.start)}<span>${E(s.end)}</span></div>
+ <div><h4 tabindex="0" role="button" data-a="open" data-id="${s.id}">${E(s.title)}</h4><div class="sub">${[s.format,z&&z.name].filter(Boolean).map(E).join(" · ")}${opts.day?" · "+E(s.day):""}</div>${clash?'<div class="warn">Пересекается с другой сессией в вашем расписании</div>':""}</div>
+ <button class="add" data-a="toggle" data-id="${s.id}" aria-pressed="${mine}" aria-label="${mine?"Убрать из моего расписания":"Добавить в моё расписание"}">${mine?"✓":"+"}</button></div>`;
+}
+function homeV(){
+ const first=ME.mine.map(ses).filter(Boolean).sort(byTime)[0];
+ const pins=[...S.ann].sort((a,b)=>b.pinned-a.pinned||b.ts-a.ts);
+ return `<section class="hero"><small>${E(S.event.date)} · ${E(S.event.city)}</small><h1>${E(S.event.name)}</h1><p>${E(S.event.slogan)}</p></section>
+ <div class="card"><h4>${ME.name.includes("@")?"Здравствуйте!":"Привет, "+E((ME.name.split(" ")[1]||ME.name.split(" ")[0]))+"!"}</h4><p>${first?`Ближайшее в вашем расписании: <b>${E(first.title)}</b>, ${E(first.day)}, ${E(first.start)}`:"Соберите свою программу: откройте «Программу» и нажмите «+» у нужных сессий."}</p>
+ <div class="row"><button class="btn sm" data-tab-go="prog">Программа</button><button class="btn sm ln" data-tab-go="me">Мои баллы</button></div></div>
+ <div class="sec"><h3>Объявления</h3></div>${pins.length?pins.map(a=>`<div class="card ${a.pinned?"pin":""}" data-a="ann" data-id="${a.id}"><h4>${a.pinned?"📌 ":""}${E(a.title)}</h4><p>${E(a.text)}</p><div class="meta">${new Date(a.ts).toLocaleString("ru",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="empty">Пока нет объявлений</p>'}
+ <div class="sec"><h3>Опросы</h3></div>${S.polls.length?S.polls.map(pollCard).join(""):'<p class="empty">Пока нет опросов</p>'}
+ <div class="sec"><h3>Контакты организаторов</h3></div><div class="card"><p>${E(S.event.contact)}</p></div>`;
+}
+function pollCard(p){
+ const v=ME.voted[p.id],tot=Object.values(p.votes).reduce((a,b)=>a+b,0);
+ return `<div class="card"><h4>${E(p.q)}</h4>${p.opts.map((o,i)=>{const n=p.votes[i]||0,pc=tot?Math.round(n/tot*100):0;return v!==undefined?`<div class="opt"><i style="width:${pc}%"></i><span><b>${E(o)}${v==i?" ✓":""}</b><span>${pc}%</span></span></div>`:`<button class="opt" data-a="vote" data-id="${p.id}" data-i="${i}"><span>${E(o)}</span></button>`}).join("")}${v!==undefined?`<div class="meta">Голосов: ${tot}</div>`:""}</div>`;
+}
+function progV(){
+ UI.day=UI.day||S.event.days[0];
+ const list=S.sessions.filter(s=>s.day===UI.day).sort(byTime);
+ return `<h2>Программа</h2><div class="days" role="group" aria-label="День">${S.event.days.map(d=>`<button data-a="day" data-d="${E(d)}" aria-pressed="${UI.day===d}">${E(d)}</button>`).join("")}</div>
+ ${list.length?list.map(s=>sesRow(s)).join(""):'<p class="empty">На этот день сессий пока нет</p>'}
+ <div class="sec"><h3>Моё расписание</h3><span class="chip">${ME.mine.length}</span></div>
+ ${ME.mine.length?ME.mine.map(ses).filter(Boolean).sort(byTime).map(s=>sesRow(s,{day:1})).join(""):'<p class="empty">Нажмите «+» рядом с сессией, чтобы добавить её сюда</p>'}`;
+}
+function mapV(){
+ UI.floor=UI.floor||S.event.floors[0];
+ const zs=S.zones.filter(z=>z.floor===UI.floor),col={hall:"#C9DCF4",expo:"#D6EFF3",net:"#FCE7C5",service:"#E1ECF0",room:"#D3E1E6"};
+ const zsel=UI.zone&&zone(UI.zone);
+ return `<h2>Карта форума</h2><div class="days" role="group" aria-label="Этаж">${S.event.floors.map(f=>`<button data-a="floor" data-d="${E(f)}" aria-pressed="${UI.floor===f}">${E(f)}</button>`).join("")}</div>
+ <svg class="map" viewBox="0 0 100 70" role="img" aria-label="План ${E(UI.floor)}">${zs.map(z=>`<g><rect data-a="zone" data-id="${z.id}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="1.5" fill="${col[z.kind]||col.room}" ${UI.zone===z.id?'stroke="#101A44" stroke-width="1"':""}/><text x="${z.x+z.w/2}" y="${z.y+z.h/2+1}" font-size="${z.w<20?2.6:3.4}" text-anchor="middle">${E(z.name)}</text></g>`).join("")}</svg>
+ <div class="row"><span class="chip" style="background:#C9DCF4">Залы</span><span class="chip" style="background:#D6EFF3">Выставка</span><span class="chip" style="background:#FCE7C5">Нетворкинг</span><span class="chip">Сервис</span></div>
+ ${zsel?`<div class="card"><h4>${E(zsel.name)}</h4>${S.sessions.filter(s=>s.zone===zsel.id).sort(byTime).map(s=>sesRow(s,{day:1})).join("")||'<p>Здесь нет запланированных сессий</p>'}</div>`:'<p class="empty">Нажмите на зону, чтобы увидеть, какие сессии там проходят</p>'}`;
+}
+function matV(){
+ const t={speakers:"Спикеры",partners:"Партнёры",docs:"Документы"};
+ let body="";
+ if(UI.sub==="speakers")body=S.speakers.length?S.speakers.map(s=>`<div class="person"><div class="av">${E(initials(s.name))}</div><div><h4>${E(s.name)}</h4><p>${E([s.role,s.company].filter(Boolean).join(", "))}</p></div></div>`).join(""):'<p class="empty">Спикеры скоро появятся</p>';
+ if(UI.sub==="partners")body=S.partners.length?`<div class="logos">${S.partners.map(p=>`<div class="lg">${E(p.name)}</div>`).join("")}</div>`:'<p class="empty">Партнёры скоро появятся</p>';
+ if(UI.sub==="docs")body=S.docs.length?S.docs.map(d=>`<div class="card" data-a="doc" data-id="${d.id}" style="cursor:pointer"><span class="chip t">${E(d.type)}</span><h4 style="margin-top:.4rem">${E(d.title)}</h4>${d.session&&ses(d.session)?`<div class="meta">${E(ses(d.session).title)}</div>`:""}</div>`).join(""):'<p class="empty">Материалы появятся после выступлений</p>';
+ return `<h2>Материалы</h2><div class="subtabs" role="group">${Object.entries(t).map(([k,n])=>`<button data-a="sub" data-d="${k}" aria-pressed="${UI.sub===k}">${n}</button>`).join("")}</div>${body}`;
+}
+function meV(){
+ const L=level(ME.points),pc=L.to?Math.round((ME.points-L.from)/(L.to-L.from)*100):100;
+ const board=[...S.users.filter(u=>u.id!=="u0"),{id:"me",name:ME.name,points:ME.points}].sort((a,b)=>b.points-a.points);
+ return `<h2>Профиль</h2><div class="card"><div class="big">${ME.points}</div><p>баллов · уровень «${E(L.name)}»</p><div class="lvl"><div class="bar"><i style="width:${pc}%"></i></div><div class="meta">${L.to?`До следующего уровня: ${L.to-ME.points}`:"Максимальный уровень"}</div></div></div>
+ <div class="sec"><h3>Достижения</h3></div><div class="badges">${BADGES.map(([k,n,d,f])=>{const on=f(ME);return `<div class="bdg ${on?"on":""}" title="${E(d)}"><b>${on?"★":"☆"}</b>${E(n)}<div style="font-weight:500;margin-top:.15rem">${E(d)}</div></div>`}).join("")}</div>
+ <div class="sec"><h3>Рейтинг участников</h3></div><div class="card">${board.map((u,i)=>`<div class="lead ${u.id==="me"?"me":""}"><span>${i+1}. ${E(u.name)}${u.id==="me"?" (вы)":""}</span><span>${u.points}</span></div>`).join("")}</div>
+ <div class="sec"><h3>Как получить баллы</h3></div><div class="card"><p>Добавить сессию в расписание +5 · Отметиться на сессии +20 · Вопрос спикеру +10 · Оценка сессии +10 · Опрос +10 · Открыть материал +5</p></div>
+ <div class="row"><button class="btn ln sm" data-a="logout">${ME.preview?"Вернуться в админку":EMBED?"Назад в кабинет":"Выйти"}</button></div>`;
+}
+function openSession(id){
+ const s=ses(id);if(!s)return;const z=zone(s.zone),mine=ME.mine.includes(id),ch=ME.checkins.includes(id),r=ME.rated[id]||0;
+ const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+ m.innerHTML=`<div class="sheet"><span class="chip t">${E(s.format)}</span><h3>${E(s.title)}</h3><p>${E(s.day)} · ${E(s.start)}–${E(s.end)}${z?" · "+E(z.name):""}</p>
+ ${s.desc?`<p style="margin-top:.6rem;color:var(--muted)">${E(s.desc)}</p>`:""}
+ ${s.speakers.length?`<div class="sec"><h3>Спикеры</h3></div>${s.speakers.map(spk).filter(Boolean).map(p=>`<div class="person"><div class="av">${E(initials(p.name))}</div><div><h4>${E(p.name)}</h4><p>${E([p.role,p.company].filter(Boolean).join(", "))}</p></div></div>`).join("")}`:""}
+ ${S.docs.filter(d=>d.session===id).length?`<div class="sec"><h3>Материалы</h3></div>${S.docs.filter(d=>d.session===id).map(d=>`<div class="card" data-a="doc" data-id="${d.id}" style="cursor:pointer"><span class="chip t">${E(d.type)}</span> ${E(d.title)}</div>`).join("")}`:""}
+ <div class="row"><button class="btn ${mine?"ln":"am"}" data-a="toggle" data-id="${id}">${mine?"Убрать из расписания":"Добавить в расписание"}</button><button class="btn ln" data-a="checkin" data-id="${id}" ${ch?"disabled":""}>${ch?"Вы отметились ✓":"Я на сессии"}</button></div>
+ <div class="sec"><h3>Оцените сессию</h3></div><div class="stars">${[1,2,3,4,5].map(n=>`<button class="${n<=r?"on":""}" data-a="rate" data-id="${id}" data-n="${n}" aria-label="${n} из 5">★</button>`).join("")}</div>
+ <label for="qq">Вопрос спикеру</label><textarea id="qq" placeholder="Ваш вопрос"></textarea><div class="row"><button class="btn sm" data-a="ask" data-id="${id}">Отправить вопрос</button><button class="btn gh sm" data-a="close">Закрыть</button></div></div>`;
+ m.onclick=e=>{if(e.target===m)m.remove();else modalClick(e,m,id)};document.body.append(m);
+}
+function modalClick(e,m,id){
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="close")m.remove();
+ if(a==="toggle"){toggleMine(id);m.remove();openSession(id)}
+ if(a==="checkin"){if(!ME.checkins.includes(id)){ME.checkins.push(id);saveMe();award("ck"+id,20,"отметка на сессии")}m.remove();openSession(id);refreshTop()}
+ if(a==="rate"){ME.rated[id]=+b.dataset.n;saveMe();S.ratings[id]=S.ratings[id]||{};S.ratings[id][ME.contact||ME.name]=+b.dataset.n;save();award("r"+id,10,"спасибо за оценку");m.remove();openSession(id);refreshTop()}
+ if(a==="ask"){const t=$("#qq",m).value.trim();if(!t){toast("Введите вопрос");return}S.questions.push({id:uid("m"),session:id,text:t,from:ME.name,ts:Date.now()});save();ME.asked++;saveMe();award("q"+uid(""),10,"вопрос отправлен");m.remove();refreshTop()}
+ if(a==="doc"){openDoc(b.dataset.id)}
+}
+function toggleMine(id){const i=ME.mine.indexOf(id);if(i>=0){ME.mine.splice(i,1);saveMe();toast("Убрано из расписания")}else{ME.mine.push(id);saveMe();toast("Добавлено в расписание");award("m"+id,5,"сессия в расписании")}}
+function openDoc(id){const d=S.docs.find(x=>x.id===id);if(!d)return;if(!ME.opened.includes(id)){ME.opened.push(id);saveMe();award("o"+id,5,"материал открыт")}if(d.url&&d.url!=="#")window.open(d.url,"_blank","noopener");else toast("Файл будет доступен после загрузки администратором");refreshTop()}
+function refreshTop(){const p=$(".top .pts");if(p){const L=level(ME.points);p.innerHTML=`★ <b>${ME.points}</b> · ${E(L.name)}`}}
+function viewClick(e){
+ const g=e.target.closest("[data-tab-go]");if(g){UI.tab=g.dataset.tabGo;appView();scrollTo(0,0);return}
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==="open")openSession(id);
+ if(a==="toggle"){toggleMine(id);appView()}
+ if(a==="day"){UI.day=b.dataset.d;appView()}
+ if(a==="floor"){UI.floor=b.dataset.d;UI.zone=null;appView()}
+ if(a==="zone"){UI.zone=id;appView()}
+ if(a==="sub"){UI.sub=b.dataset.d;appView()}
+ if(a==="doc"){openDoc(id)}
+ if(a==="vote"){const p=S.polls.find(x=>x.id===id);p.votes[b.dataset.i]=(p.votes[b.dataset.i]||0)+1;ME.voted[id]=+b.dataset.i;save();saveMe();award("v"+id,10,"голос учтён");appView()}
+ if(a==="ann"){award("an"+id,2,"объявление прочитано");refreshTop()}
+ if(a==="logout"){if(ME.preview){ME={name:"Администратор",role:"admin"}}else if(EMBED){goSite("cabinet");return}else ME=null;saveMe();render()}
+}
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
+/* ============ АДМИН-ПАНЕЛЬ ============ */
+const SCHEMA={
+ sessions:{title:"Программа",lede:"Сессии, время и залы. Изменения сразу видят участники.",cols:["day","start","title","format","zone"],
+  fields:[["title","Название","text"],["format","Формат","text"],["day","День","day"],["zone","Зал / зона","zone"],["start","Начало","time"],["end","Конец","time"],["speakers","Спикеры","spk"],["desc","Описание","area"]],
+  label:{day:"День",start:"Время",title:"Название",format:"Формат",zone:"Зал"}},
+ speakers:{title:"Спикеры",lede:"Профили спикеров.",cols:["name","role","company"],fields:[["name","Имя","text"],["role","Должность","text"],["company","Компания","text"],["bio","О спикере","area"]],label:{name:"Имя",role:"Должность",company:"Компания"}},
+ zones:{title:"Залы и карта",lede:"Залы, выставочные и сервисные зоны. Положение задаётся в процентах плана (ширина 100, высота 70).",cols:["name","floor","kind","room"],
+  fields:[["name","Название","text"],["floor","Этаж","floor"],["kind","Тип","kind"],["room","В этой зоне проходят сессии","bool"],["x","X","num"],["y","Y","num"],["w","Ширина","num"],["h","Высота","num"]],label:{name:"Название",floor:"Этаж",kind:"Тип",room:"Сессии"}},
+ partners:{title:"Партнёры",lede:"Партнёры и спонсоры форума.",cols:["name","level"],fields:[["name","Название","text"],["level","Статус","text"]],label:{name:"Название",level:"Статус"}},
+ docs:{title:"Документы",lede:"Презентации, записи и документы. Ссылку можно взять из облака или YouTube.",cols:["title","type","session"],fields:[["title","Название","text"],["type","Тип","dtype"],["url","Ссылка","text"],["session","Сессия","sess0"]],label:{title:"Название",type:"Тип",session:"Сессия"}},
+ ann:{title:"Объявления",lede:"Новости для участников. Закреплённые показываются первыми.",cols:["title","pinned","ts"],fields:[["title","Заголовок","text"],["text","Текст","area"],["pinned","Закрепить","bool"]],label:{title:"Заголовок",pinned:"Закреплено",ts:"Дата"}},
+ polls:{title:"Опросы",lede:"Опросы для участников. Варианты — по одному в строке.",cols:["q","opts","votes"],fields:[["q","Вопрос","text"],["opts","Варианты (по одному в строке)","lines"]],label:{q:"Вопрос",opts:"Варианты",votes:"Голосов"}}
+};
+const NAVS=[["overview","Обзор"],["sessions"],["speakers"],["zones"],["partners"],["docs"],["ann"],["polls"],["questions","Вопросы спикерам"],["settings","О форуме"]];
+function cell(col,r,sc){
+ const v=r[col];
+ if(col==="zone")return E((zone(v)||{}).name||"—");
+ if(col==="session")return E(v&&ses(v)?ses(v).title:"—");
+ if(col==="pinned"||col==="room")return v?"Да":"—";
+ if(col==="ts")return new Date(v).toLocaleDateString("ru");
+ if(col==="opts")return E(v.join(", "));
+ if(col==="votes")return Object.values(v).reduce((a,b)=>a+b,0);
+ if(col==="start")return E(v+"–"+r.end);
+ return E(v??"");
+}
+function admView(){
+ const cur=UI.admin;
+ root.innerHTML=`<div class="adm"><aside><div class="logo"><i></i>РОСТ · Админ</div><nav aria-label="Разделы админ-панели">${NAVS.map(([k,n])=>`<button data-n="${k}" ${cur===k?'aria-current="page"':""}>${n||SCHEMA[k].title}</button>`).join("")}<hr><button data-n="_app">Открыть как участник</button><button data-n="_out">Выйти</button></nav></aside><main id="am"></main></div>`;
+ $(".adm nav").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;const k=b.dataset.n;if(k==="_out"){ME=null;saveMe();if(EMBED)goSite("home");else render();return}if(k==="_app"){ME={name:"Тест (админ)",contact:"admin",points:0,mine:[],checkins:[],voted:{},rated:{},asked:0,opened:[],once:[],role:"user",preview:true};saveMe();render();return}UI.admin=k;admView()};
+ const m=$("#am");
+ if(cur==="overview"){
+  const part=S.users.length,mineCnt=0;
+  const rt=Object.values(S.ratings).flatMap(o=>Object.values(o)),avg=rt.length?(rt.reduce((a,b)=>a+b,0)/rt.length).toFixed(1):"—";
+  const votes=S.polls.reduce((a,p)=>a+Object.values(p.votes).reduce((x,y)=>x+y,0),0);
+  m.innerHTML=`<h1>Обзор</h1><p class="lede">${E(S.event.name)} · ${E(S.event.date)}. Всё, что вы меняете здесь, сразу видят участники в приложении.</p>
+  <div class="kpis"><div class="kpi"><b>${S.sessions.length}</b><span>сессий в программе</span></div><div class="kpi"><b>${S.speakers.length}</b><span>спикеров</span></div><div class="kpi"><b>${S.docs.length}</b><span>материалов</span></div><div class="kpi"><b>${S.questions.length}</b><span>вопросов спикерам</span></div><div class="kpi"><b>${avg}</b><span>средняя оценка сессий</span></div><div class="kpi"><b>${votes}</b><span>голосов в опросах</span></div></div>
+  <div class="panel"><h3>Быстрые действия</h3><div class="row"><button class="btn sm" data-q="sessions">Добавить сессию</button><button class="btn sm" data-q="ann">Опубликовать объявление</button><button class="btn sm ln" data-q="docs">Загрузить материал</button></div></div>
+  <div class="panel"><h3>Данные</h3><p class="hint">Прототип хранит данные в браузере. В рабочей версии — общий сервер, роли и вход по аккаунту сайта.</p><div class="row"><button class="btn sm ln" id="ex">Скачать копию (JSON)</button><label class="btn sm ln" style="margin:0">Загрузить копию<input type="file" id="im" accept=".json" class="sr"></label><button class="btn sm dn" id="rs">Сбросить к демо-данным</button></div></div>`;
+  m.onclick=e=>{const q=e.target.closest("[data-q]");if(q){UI.admin=q.dataset.q;admView();setTimeout(()=>editForm(q.dataset.q),0)}};
+  $("#ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="rost-app-data.json";a.click()};
+  $("#im").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);save();toast("Данные загружены");admView()}catch(x){toast("Файл не подходит")}})};
+  $("#rs").onclick=()=>{if(confirm("Сбросить все данные к демонстрационным?")){S=demo();save();admView();toast("Данные сброшены")}};
+ } else if(cur==="questions"){
+  m.innerHTML=`<h1>Вопросы спикерам</h1><p class="lede">Вопросы, которые участники отправили из карточек сессий.</p><div class="tbl"><table><thead><tr><th>Сессия</th><th>Вопрос</th><th>От</th><th></th></tr></thead><tbody>${S.questions.map(q=>`<tr><td>${E((ses(q.session)||{}).title||"—")}</td><td>${E(q.text)}</td><td>${E(q.from)}</td><td class="act"><button class="btn sm dn" data-del="${q.id}">Удалить</button></td></tr>`).join("")||'<tr><td colspan="4" class="empty">Вопросов пока нет</td></tr>'}</tbody></table></div>`;
+  m.onclick=e=>{const d=e.target.closest("[data-del]");if(d){S.questions=S.questions.filter(q=>q.id!==d.dataset.del);save();admView()}};
+ } else if(cur==="settings"){
+  const ev=S.event;
+  m.innerHTML=`<h1>О форуме</h1><p class="lede">Основные сведения о форуме для участников.</p><form class="panel" id="sf"><div class="f2"><div><label>Название</label><input name="name" value="${E(ev.name)}"></div><div><label>Слоган</label><input name="slogan" value="${E(ev.slogan)}"></div><div><label>Город</label><input name="city" value="${E(ev.city)}"></div><div><label>Дата</label><input name="date" value="${E(ev.date)}"></div><div class="w"><label>Место проведения</label><input name="venue" value="${E(ev.venue)}"></div><div><label>Дни форума (через запятую)</label><input name="days" value="${E(ev.days.join(", "))}"></div><div><label>Этажи (через запятую)</label><input name="floors" value="${E(ev.floors.join(", "))}"></div><div class="w"><label>Контакты организаторов</label><input name="contact" value="${E(ev.contact)}"></div></div><div class="row"><button class="btn">Сохранить</button></div></form>`;
+  $("#sf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),sp=s=>String(s).split(",").map(x=>x.trim()).filter(Boolean);S.event={name:f.get("name"),slogan:f.get("slogan"),city:f.get("city"),date:f.get("date"),venue:f.get("venue"),days:sp(f.get("days")),floors:sp(f.get("floors")),contact:f.get("contact")};save();toast("Сохранено")};
+ } else {
+  const sc=SCHEMA[cur],rows=cur==="sessions"?[...S.sessions].sort(byTime):S[cur];
+  m.innerHTML=`<h1>${sc.title}</h1><p class="lede">${sc.lede}</p><div class="bar2"><span class="chip">${rows.length}</span><button class="btn" data-add>Добавить</button></div><div class="tbl"><table><thead><tr>${sc.cols.map(c=>`<th>${sc.label[c]}</th>`).join("")}<th></th></tr></thead><tbody>${rows.map(r=>`<tr>${sc.cols.map(c=>`<td>${cell(c,r,sc)}</td>`).join("")}<td class="act"><button class="btn sm ln" data-ed="${r.id}">Изменить</button> <button class="btn sm dn" data-dl="${r.id}">Удалить</button></td></tr>`).join("")||`<tr><td colspan="${sc.cols.length+1}" class="empty">Пока пусто</td></tr>`}</tbody></table></div>`;
+  m.onclick=e=>{if(e.target.closest("[data-add]"))editForm(cur);const ed=e.target.closest("[data-ed]");if(ed)editForm(cur,ed.dataset.ed);const dl=e.target.closest("[data-dl]");if(dl&&confirm("Удалить запись?")){S[cur]=S[cur].filter(r=>r.id!==dl.dataset.dl);if(cur==="sessions")S.docs.forEach(d=>{if(d.session===dl.dataset.dl)d.session=""});save();admView();toast("Удалено")}};
+ }
+}
+function editForm(cur,id){
+ const sc=SCHEMA[cur],rec=id?S[cur].find(r=>r.id===id):null;
+ const def={sessions:{day:S.event.days[0],start:"10:00",end:"11:00",format:"Сессия",speakers:[],zone:(S.zones.find(z=>z.room)||{}).id||""},zones:{floor:S.event.floors[0],kind:"hall",room:true,x:10,y:10,w:30,h:20},docs:{type:"Презентация",url:"",session:""},ann:{pinned:false},speakers:{},partners:{},polls:{}}[cur];
+ const r=rec||{...def};
+ const inp=([k,l,t])=>{const v=r[k];let h="";
+  if(t==="text")h=`<input name="${k}" value="${E(v??"")}">`;
+  if(t==="area")h=`<textarea name="${k}">${E(v??"")}</textarea>`;
+  if(t==="num")h=`<input type="number" step="0.5" name="${k}" value="${E(v??0)}">`;
+  if(t==="time")h=`<input type="time" name="${k}" value="${E(v||"")}">`;
+  if(t==="bool")h=`<select name="${k}"><option value="1" ${v?"selected":""}>Да</option><option value="" ${!v?"selected":""}>Нет</option></select>`;
+  if(t==="day")h=`<select name="${k}">${S.event.days.map(d=>`<option ${d===v?"selected":""}>${E(d)}</option>`).join("")}</select>`;
+  if(t==="floor")h=`<select name="${k}">${S.event.floors.map(d=>`<option ${d===v?"selected":""}>${E(d)}</option>`).join("")}</select>`;
+  if(t==="zone")h=`<select name="${k}">${S.zones.filter(z=>z.room).map(z=>`<option value="${z.id}" ${z.id===v?"selected":""}>${E(z.name)} (${E(z.floor)})</option>`).join("")}</select>`;
+  if(t==="kind")h=`<select name="${k}">${[["hall","Зал"],["expo","Выставка"],["net","Нетворкинг"],["service","Сервис"]].map(([a,b])=>`<option value="${a}" ${a===v?"selected":""}>${b}</option>`).join("")}</select>`;
+  if(t==="dtype")h=`<select name="${k}">${["Презентация","Запись","Документ"].map(a=>`<option ${a===v?"selected":""}>${a}</option>`).join("")}</select>`;
+  if(t==="sess0")h=`<select name="${k}"><option value="">— без привязки —</option>${[...S.sessions].sort(byTime).map(s=>`<option value="${s.id}" ${s.id===v?"selected":""}>${E(s.day+" "+s.start+" "+s.title)}</option>`).join("")}</select>`;
+  if(t==="spk")h=`<select name="${k}" multiple size="${Math.min(6,S.speakers.length||2)}">${S.speakers.map(s=>`<option value="${s.id}" ${(v||[]).includes(s.id)?"selected":""}>${E(s.name+" — "+(s.role||""))}</option>`).join("")}</select><div class="hint">Выбор нескольких: Ctrl/⌘ + клик</div>`;
+  if(t==="lines")h=`<textarea name="${k}">${E((v||[]).join("\n"))}</textarea>`;
+  return `<div class="${t==="area"||t==="lines"||t==="spk"?"w":""}"><label>${l}</label>${h}</div>`};
+ const m=document.createElement("div");m.className="modal c";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+ m.innerHTML=`<form class="sheet"><h3>${rec?"Изменить":"Добавить"}: ${sc.title.toLowerCase()}</h3><div class="f2">${sc.fields.map(inp).join("")}</div><div class="row"><button class="btn">Сохранить</button><button type="button" class="btn ln" data-x>Отмена</button></div></form>`;
+ m.onclick=e=>{if(e.target===m||e.target.closest("[data-x]"))m.remove()};
+ m.querySelector("form").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),o=rec||{id:uid(cur[0])};
+  sc.fields.forEach(([k,,t])=>{let v=f.get(k);
+   if(t==="num")v=Number(v)||0;if(t==="bool")v=!!v;
+   if(t==="spk")v=f.getAll(k);if(t==="lines")v=String(v).split("\n").map(x=>x.trim()).filter(Boolean);
+   o[k]=v});
+  if(cur==="sessions"&&toMin(o.end)<=toMin(o.start)){toast("Конец должен быть позже начала");return}
+  if(cur==="sessions"&&!o.title.trim()||cur!=="sessions"&&!String(o[sc.fields[0][0]]).trim()){toast("Заполните название");return}
+  if(cur==="ann"&&!rec)o.ts=Date.now();
+  if(cur==="polls"&&!rec)o.votes={};
+  if(cur==="polls"&&rec&&o.opts.length!==rec.opts.length)o.votes={};
+  if(!rec)S[cur].push(o);save();m.remove();admView();toast("Сохранено")};
+ document.body.append(m);const fi=m.querySelector("input,textarea,select");fi&&fi.focus();
+}
+/* ============ ЗАПУСК ============ */
+const EMBED=!!window.ROST_EMBED,MODE=window.ROST_MODE||"user";
+const siteUser=()=>{try{return JSON.parse(localStorage.getItem("rost_user"))}catch(e){return null}};
+const goSite=h=>{try{parent.location.hash=h}catch(e){}};
+function adminGate(){
+ root.innerHTML=`<main class="login"><form class="card" id="gf"><div class="logo"><i></i>РОСТ · Админ</div><h1>Вход для администратора</h1><p>Управление приложением форума</p><label for="gc">Код администратора</label><input id="gc" type="password" required autocomplete="off"><button class="btn" style="width:100%;margin-top:1.1rem">Войти</button><p class="hint" style="margin-top:.7rem">Прототип: код rost2027</p></form></main>`;
+ $("#gf").onsubmit=e=>{e.preventDefault();if($("#gc").value==="rost2027"){ME={name:"Администратор",role:"admin"};saveMe();render()}else toast("Неверный код")};
+}
+function render(){document.querySelectorAll(".modal,.toast").forEach(n=>n.remove());
+ if(EMBED){
+  if(MODE==="admin"){if(!ME||(ME.role!=="admin"&&!ME.preview))return adminGate()}
+  else{const u=siteUser();if(!u){goSite("forumapp");return}
+   const key=u.email||u.phone||"";
+   if(!ME||ME.role==="admin"||ME.contact!==key)ME={name:(u.fio||"").trim()||u.email||"Участник",contact:key,points:0,mine:[],checkins:[],voted:{},rated:{},asked:0,opened:[],once:[],role:"user"};
+   saveMe();award("login",10,"добро пожаловать")}
+ }
+ if(!ME)return loginView();if(ME.role==="admin")return admView();appView()}
+window.addEventListener("storage",e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue)}catch(x){return}if(ME&&!document.querySelector(".modal"))render()}});
+render();
+</script>
+</body>
+</html>
