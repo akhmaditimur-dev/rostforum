@@ -981,6 +981,7 @@ const forumapp=()=>hasAccess()?`<section class="fapp"><div class="w"><iframe id=
  :head("Приложение форума","Доступно только зарегистрированным участникам")+`<section><div class="w"><p>Вы вошли в кабинет, но не записаны на форум. Запишитесь на мероприятие, и приложение откроется сразу: программа, ваше расписание, карта площадки, материалы и баллы.</p>${forumEvs().map(evCard).join("")}</div></section>`;
 const forumadmin=()=>`<section class="fapp adm"><div class="w"><iframe id="appf" title="Админ-панель приложения форума"></iframe></div></section>`;
 function mountApp(page){const f=$("#appf"),t=$("#appTpl");if(!f||!t)return;
+ if(page==="forumapp"&&/^https?:/.test(location.protocol)){f.src="/app/";return}
  f.srcdoc='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.ROST_EMBED=1;window.ROST_MODE="'+(page==="forumadmin"?"admin":"user")+'";<\/script></head><body>'+t.innerHTML+'</body></html>'}
 const PAGES={home,events,archive,cabinet,team,companies,articles,reports,contacts,partner,forumapp,forumadmin};
 const TITLES={forumapp:"Приложение форума",forumadmin:"Админ-панель приложения",events:"Мероприятия",archive:"Архив",cabinet:"Мой кабинет",team:"Команда платформы",companies:"Компании",articles:"Образовательные статьи",reports:"Аналитические отчёты",contacts:"Контакты",partner:"Стать партнёром"};
