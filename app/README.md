@@ -19,3 +19,16 @@
 ## Команды
 - `npm run typecheck` — проверка типов.
 - `npm run build:web` — сборка веб-версии в `dist`.
+
+## Публикация через Expo (EAS)
+Один раз, в папке `app`:
+```
+npm install -g eas-cli      # или используйте npx eas-cli
+eas login
+eas init --id <ID проекта с expo.dev>
+```
+Дальше:
+- `npm run deploy:web` — веб-версия на публичный адрес `*.expo.app` (пробный выпуск).
+- `npm run deploy:web:prod` — то же в основной адрес проекта.
+- `npm run update:preview` — выпустить версию для Expo Go (открывается по ссылке или QR-коду).
+- `eas build --profile preview --platform android` — установочный файл для Android (для iPhone нужен аккаунт Apple Developer).
